@@ -42,9 +42,10 @@ export function AuthProvider({ children }) {
   }, []);
 
   const isStaff = Boolean(user && ["staff", "moderator"].includes(user.role));
+  const isModerator = Boolean(user && user.role === "moderator");
 
   return (
-    <AuthContext.Provider value={{ user, loading, isStaff, login, register, updateProfile, logout }}>
+    <AuthContext.Provider value={{ user, loading, isStaff, isModerator, login, register, updateProfile, logout }}>
       {children}
     </AuthContext.Provider>
   );

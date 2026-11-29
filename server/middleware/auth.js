@@ -44,5 +44,7 @@ function requireRole(...roles) {
 }
 
 const isStaff = (user) => Boolean(user && STAFF_ROLES.includes(user.role));
+// Moderators do everything staff do, and they also moderate content (any post, any review).
+const isModerator = (user) => Boolean(user && user.role === "moderator");
 
-module.exports = { protect, optionalAuth, requireRole, signToken, isStaff, STAFF_ROLES };
+module.exports = { protect, optionalAuth, requireRole, signToken, isStaff, isModerator, STAFF_ROLES };

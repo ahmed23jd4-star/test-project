@@ -5,7 +5,7 @@ const mongoose = require("mongoose");
 const Item = require("../models/Item");
 const Image = require("../models/Image");
 const Claim = require("../models/Claim");
-const { protect, isStaff } = require("../middleware/auth");
+const { protect, isModerator } = require("../middleware/auth");
 
 const router = express.Router();
 
@@ -37,8 +37,8 @@ async function loadEditable(req, res) {
     res.status(404).json({ message: "Item not found." });
     return null;
   }
-  if (!item.owner.equals(req.user._id) && !isStaff(req.user)) {
-    res.status(403).json({ message: "Only the person who posted this item can change it." });
+  if (!item.owner.equals(req.user._id) && !isModerator(req.user)) {
+    res.status(403).json({ message: "Only the person who posted this item (or a moderator) can change it." });
     return null;
   }
   return item;

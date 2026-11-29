@@ -7,7 +7,7 @@ import { useAuth } from "../context/AuthContext";
 export default function EditItem() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, isStaff } = useAuth();
+  const { user, isModerator } = useAuth();
   const [item, setItem] = useState(null);
   const [error, setError] = useState("");
 
@@ -23,8 +23,8 @@ export default function EditItem() {
   if (error) return <div className="card"><p className="alert">{error}</p></div>;
   if (!item) return <p className="muted center">Loading…</p>;
 
-  const canEdit = item.owner?._id === user._id || isStaff;
-  if (!canEdit) return <div className="card"><p className="alert">Only the person who posted this item can edit it.</p></div>;
+  const canEdit = item.owner?._id === user._id || isModerator;
+  if (!canEdit) return <div className="card"><p className="alert">Only the person who posted this item (or a moderator) can edit it.</p></div>;
   if (item.status === "returned") return <div className="card"><p className="alert">This item was already returned and can no longer be edited.</p></div>;
 
   return (

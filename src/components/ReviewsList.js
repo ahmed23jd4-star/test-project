@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { api, toQuery } from "../api";
+import { useAuth } from "../context/AuthContext";
 import { formatDate } from "../utils/constants";
 
 export const Stars = ({ value }) => (
@@ -11,6 +12,17 @@ export const Stars = ({ value }) => (
 // Lists reviews for one item (itemId) or the latest reviews (no itemId).
 export default function ReviewsList({ itemId, limit = 10, showItem = false }) {
   const [data, setData] = useState(null);
+  const { isModerator } = useAuth();
+
+  const removeReview = async (id) => {
+    if (!window.confirm("Delete this review? The author will be able to write a new one.")) return;
+    try {
+      await api(`/reviews/${id}`, { method: "DELETE" });
+      setData((d) => ({ ...d, reviews: d.reviews.filter((r) => r._id !== id) }));
+    } catch (err) {
+      window.alert(err.message);
+    }
+  };
 
   useEffect(() => {
     api(`/reviews${toQuery({ item: itemId, limit })}`).then(setData).catch(() => setData({ reviews: [], average: null }));
@@ -33,6 +45,7 @@ export default function ReviewsList({ itemId, limit = 10, showItem = false }) {
           </div>
           {showItem && r.item && <p className="muted small">Recovered: {r.item.title}</p>}
           {r.comment && <p>{r.comment}</p>}
+          {isModerator && <button className="btn danger small" onClick={() => removeReview(r._id)}>Delete review</button>}
         </div>
       ))}
     </div>

@@ -11,7 +11,7 @@ import { CATEGORY_ICONS, formatDate } from "../utils/constants";
 export default function ItemDetails() {
   const { id } = useParams();
   const location = useLocation();
-  const { user, isStaff } = useAuth();
+  const { user, isModerator } = useAuth();
   const [item, setItem] = useState(null);
   const [error, setError] = useState("");
 
@@ -25,7 +25,7 @@ export default function ItemDetails() {
   if (!item) return <p className="muted center">Loading…</p>;
 
   const isOwner = user && item.owner?._id === user._id;
-  const canManage = (isOwner || isStaff) && item.status === "open";
+  const canManage = (isOwner || isModerator) && item.status === "open";
 
   return (
     <div className="page">
@@ -58,7 +58,7 @@ export default function ItemDetails() {
           <div className="row wrap">
             {item.type === "found" && item.status === "open" && !isOwner && <AddToCartButton item={item} />}
             {canManage && <Link className="btn secondary" to={`/items/${item._id}/edit`}>Edit</Link>}
-            {(isOwner || isStaff) && <DeleteItemButton item={item} />}
+            {(isOwner || isModerator) && <DeleteItemButton item={item} />}
           </div>
           {item.type === "found" && item.status === "open" && !isOwner && (
             <p className="muted small">Think this is yours? Add it to your claim list, then send a claim with proof of ownership.</p>

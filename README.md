@@ -31,6 +31,15 @@ Demo data only, no real student records.
 
 New staff or moderator accounts can register only with the `STAFF_SIGNUP_CODE` set on the server.
 
+### What each role can do
+
+| Action | Student | Staff | Moderator |
+|---|---|---|---|
+| Post items, send claims, write reviews | yes | yes | yes |
+| Staff dashboard: verify or reject claims | no | yes | yes |
+| Edit or delete other people's posts | no | no | yes |
+| Delete an inappropriate review | no | no | yes |
+
 ## Run locally
 
 Requirements: Node.js 20+ and a MongoDB Atlas connection string (or a local MongoDB).
@@ -98,7 +107,7 @@ MongoDB (connection reused between requests) and runs the Express app from `serv
 | GET | `/api/items/:id` | public | Single item |
 | GET | `/api/items/:id/matches` | public | Possible matches of the opposite type |
 | POST | `/api/items` | logged in | Create post |
-| PUT / DELETE | `/api/items/:id` | owner or staff | Update / delete post |
+| PUT / DELETE | `/api/items/:id` | owner or moderator | Update / delete post |
 | POST | `/api/images` | logged in | Upload photo (JPG/PNG/WEBP/GIF, max 2 MB) |
 | GET | `/api/images/:id` | public | Photo file |
 | GET / POST / DELETE | `/api/cart`, `/api/cart/:itemId` | logged in | Claim list |
@@ -109,6 +118,7 @@ MongoDB (connection reused between requests) and runs the Express app from `serv
 | PATCH | `/api/staff/claims/:id` | staff, moderator | Approve (marks item returned) or reject |
 | GET | `/api/staff/stats` | staff, moderator | Claim counters |
 | GET / POST | `/api/reviews` | public / claimant | List reviews; review an approved recovery |
+| DELETE | `/api/reviews/:id` | moderator | Remove an inappropriate review |
 
 ## Team
 

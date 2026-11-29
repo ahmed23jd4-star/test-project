@@ -2,7 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Review = require("../models/Review");
 const Claim = require("../models/Claim");
-const { protect } = require("../middleware/auth");
+const { protect, requireRole } = require("../middleware/auth");
 
 const router = express.Router();
 
@@ -51,6 +51,16 @@ router.post("/", protect, async (req, res) => {
   await claim.save();
   await review.populate("author", "name");
   res.status(201).json({ review });
+});
+
+// DELETE /api/reviews/:id   (moderators only: remove an inappropriate review)
+router.delete("/:id", protect, requireRole("moderator"), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: "Review not found." });
+  const review = await Review.findByIdAndDelete(req.params.id);
+  if (!review) return res.status(404).json({ message: "Review not found." });
+  // Let the author write a new review for this recovery.
+  await Claim.updateOne({ _id: review.claim }, { reviewed: false });
+  res.json({ message: "Review deleted." });
 });
 
 module.exports = router;
